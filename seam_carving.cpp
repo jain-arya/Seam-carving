@@ -57,3 +57,13 @@ ImageData* loadImage(const char* filename){
     return image;
 }
 
+cv::Mat convertToMat(ImageData* image){
+    cv::Mat output(image->height, image->width, CV_8UC3);
+    for(int i = 0; i < image->height; i++){
+        for(int j = 0; j < image->width; j++){
+            int idx = indexOf(i, j, 0, image->width);
+            output.at<cv::Vec3b>(i, j) = cv::Vec3b(image->pixels[idx + 2], image->pixels[idx + 1], image->pixels[idx]);
+        }
+    }
+    return output;
+}
