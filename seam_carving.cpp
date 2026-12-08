@@ -120,3 +120,59 @@ void calculateEnergy(ImageData* image, double* energy){
 double* allocateDP(int height, int width) {
     return new double[height * width];
 }
+
+void findVerticalSeam(ImageData* image, double* energy, double* dp, int* seam){
+    int height = image->height;
+    int width = image->width;
+
+    for(int j = 0; j < width; j++){
+        dp[j] = energy[j];
+    }
+    for(int i = 1; i < height; i++){
+        for(int j = 0; j < width; j++){
+            double minimum = dp[(i - 1) * width + j];
+            if(j > 0){
+                double value = dp[(i - 1) * width + j - 1];
+                if (value < minimum){
+                    minimum = value;
+                }
+            }
+            if(j < width - 1){
+                double value = dp[(i - 1) * width + j + 1];
+                if(value < minimum){
+                    minimum = value;
+                }
+            }
+            dp[i * width + j] = energy[i * width + j] + minimum;
+        }
+    }
+
+    int bestColumn = 0;
+    for(int j = 1; j < width; j++){
+        if(dp[(height - 1) * width + j] < dp[(height - 1) * width + bestColumn]){
+            bestColumn = j;
+        }
+    }
+
+    seam[height - 1] = bestColumn;
+    for(int i = height - 2; i >= 0; i--){
+        int current = seam[i + 1];
+        bestColumn = current;
+        double bestValue = dp[i * width + current];
+        if(current > 0){
+            double value = dp[i * width + current - 1];
+            if(value < bestValue){
+                bestValue = value;
+                bestColumn = current - 1;
+            }
+        }
+        if(current < width - 1){
+            double value = dp[i * width + current + 1];
+            if(value < bestValue){
+                bestValue = value;
+                bestColumn = current + 1;
+            }
+        }
+        seam[i] = bestColumn;
+    }
+}
