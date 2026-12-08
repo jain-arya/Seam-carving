@@ -67,3 +67,56 @@ cv::Mat convertToMat(ImageData* image){
     }
     return output;
 }
+
+double* allocateEnergy(int height, int width) {
+    return new double[height * width];
+}
+
+void calculateEnergy(ImageData* image, double* energy){
+    int height = image->height;
+    int width = image->width;
+    for(int i = 0; i < height; i++){
+        int top = i - 1;
+        int bottom = i + 1;
+        if(top < 0){
+            top = height - 1;
+        }            
+        if(bottom >= height){
+            bottom = 0;
+        }
+        for(int j = 0; j < width; j++){
+            int left = j - 1;
+            int right = j + 1;
+            if(left < 0){
+                left = width - 1;
+            }
+            if(right >= width){
+                right = 0;
+            }
+            int leftIdx = indexOf(i, left, 0, width);
+            int rightIdx = indexOf(i, right, 0, width);
+            int topIdx = indexOf(top, j, 0, width);
+            int bottomIdx = indexOf(bottom, j, 0, width);
+            double dx = 0.0;
+            double dy = 0.0;
+            double difference;
+            difference = (double)image->pixels[leftIdx] - (double)image->pixels[rightIdx];
+            dx += difference * difference;
+            difference = (double)image->pixels[leftIdx + 1] - (double)image->pixels[rightIdx + 1];
+            dx += difference * difference;
+            difference = (double)image->pixels[leftIdx + 2] - (double)image->pixels[rightIdx + 2];
+            dx += difference * difference;
+            difference = (double)image->pixels[topIdx] - (double)image->pixels[bottomIdx];
+            dy += difference * difference;
+            difference = (double)image->pixels[topIdx + 1] - (double)image->pixels[bottomIdx + 1];
+            dy += difference * difference;
+            difference = (double)image->pixels[topIdx + 2] - (double)image->pixels[bottomIdx + 2];
+            dy += difference * difference;
+            energy[i * width + j] = dx + dy;
+        }
+    }
+}
+
+double* allocateDP(int height, int width) {
+    return new double[height * width];
+}
