@@ -23,7 +23,5 @@ g++ seam_carving.cpp -o seam_carving $(pkg-config --cflags --libs opencv4)
 ```bash
 ./seam_carving
 ```
-
-Enter the input image, target width, target height, visualization choice (`y/n`), and output filename when prompted.
 ---
 
