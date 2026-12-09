@@ -176,3 +176,25 @@ void findVerticalSeam(ImageData* image, double* energy, double* dp, int* seam){
         seam[i] = bestColumn;
     }
 }
+
+ImageData* removeVerticalSeam(ImageData* image, int* seam ){
+    int height = image->height;
+    int width = image->width;
+    ImageData* result = createImage(height, width - 1);
+    for(int i = 0; i < height; i++){
+        int newColumn = 0;
+        for(int j = 0; j < width; j++){
+            if(j == seam[i]){
+                continue;
+            }
+
+            int oldIdx = indexOf(i, j, 0, width);
+            int newIdx = indexOf(i, newColumn, 0, width - 1);
+            result->pixels[newIdx] = image->pixels[oldIdx];
+            result->pixels[newIdx + 1] = image->pixels[oldIdx + 1];
+            result->pixels[newIdx + 2] = image->pixels[oldIdx + 2];
+            newColumn++;
+        }
+    }
+    return result;
+}
