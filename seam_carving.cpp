@@ -198,3 +198,18 @@ ImageData* removeVerticalSeam(ImageData* image, int* seam ){
     }
     return result;
 }
+
+cv::Mat showSeam(ImageData* image, int* seam){
+    cv::Mat display = convertToMat(image);
+    for(int i = 0; i < image->height; i++){
+        int j = seam[i];
+        display.at<cv::Vec3b>(i, j) = cv::Vec3b(0, 0, 255);
+        if(j > 0){
+            display.at<cv::Vec3b>(i, j - 1) = cv::Vec3b(0, 0, 255);
+        }
+        if(j < image->width - 1){
+            display.at<cv::Vec3b>(i, j + 1) = cv::Vec3b(0, 0, 255);
+        }
+    }
+    return display;
+}
