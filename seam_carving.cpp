@@ -213,3 +213,35 @@ cv::Mat showSeam(ImageData* image, int* seam){
     }
     return display;
 }
+
+ImageData* removeVerticalSeams(ImageData* image, int targetWidth, int showVisualization){
+    while(image->width > targetWidth){
+        int height = image->height;
+        int width = image->width;
+        double* energy = allocateEnergy(height, width);
+        double* dp = allocateDP(height, width);
+        int* seam = new int[height];
+
+        calculateEnergy(image, energy);
+
+        findVerticalSeam(image, energy, dp, seam);
+
+        if(showVisualization){
+            cv::Mat display = showSeam(image, seam);
+            cv::imshow("Current Seam", display);
+            int key = cv::waitKey(30);
+            if(key == 27){
+                showVisualization = 0;
+                cv::destroyWindow("Current Seam");
+            }
+        }
+
+        ImageData* newImage = removeVerticalSeam(image, seam);
+        delete[] energy;
+        delete[] dp;
+        delete[] seam;
+        destroyImage(image);
+        image = newImage;
+    }
+    return image;
+}
