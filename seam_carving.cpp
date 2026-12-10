@@ -245,3 +245,21 @@ ImageData* removeVerticalSeams(ImageData* image, int targetWidth, int showVisual
     }
     return image;
 }
+
+ImageData* transposeImage(ImageData* image){
+    int oldHeight = image->height;
+    int oldWidth = image->width;
+
+    ImageData* result = createImage(oldWidth, oldHeight);
+
+    for(int i = 0; i < oldHeight; i++){
+        for(int j = 0; j < oldWidth; j++){
+            int oldIdx = indexOf(i, j, 0, oldWidth);
+            int newIdx = indexOf(j, i, 0, oldHeight);
+            result->pixels[newIdx] = image->pixels[oldIdx];
+            result->pixels[newIdx + 1] = image->pixels[oldIdx + 1];
+            result->pixels[newIdx + 2] = image->pixels[oldIdx + 2];
+        }
+    }
+    return result;
+}
