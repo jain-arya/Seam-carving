@@ -263,3 +263,87 @@ ImageData* transposeImage(ImageData* image){
     }
     return result;
 }
+
+ImageData* seamCarving(ImageData* image, int targetHeight, int targetWidth, int showVisualization){
+    image = removeVerticalSeams(image, targetWidth, showVisualization);
+    ImageData* transposed = transposeImage(image);
+    destroyImage(image);
+
+    transposed = removeVerticalSeams(transposed, targetHeight, showVisualization);
+    image = transposeImage(transposed);
+    destroyImage(transposed);
+    return image;
+}
+
+int main() {
+    char inputFilename[512];
+    cout << "Enter input image filename: ";
+    cin >> inputFilename;
+
+    ImageData* image = loadImage(inputFilename);
+    if(image == NULL){
+        cout << "Error: Could not open image."<< endl;
+        return 1;
+    }
+
+    cout << endl;
+    cout << "Original Width  : " << image->width << endl;
+    cout << "Original Height : " << image->height << endl;
+
+    int targetWidth;
+    int targetHeight;
+    cout << "Enter output width: ";
+    cin >> targetWidth;
+    cout << "Enter output height: ";
+    cin >> targetHeight;
+
+    if(targetWidth <= 0 || targetHeight <= 0){
+        cout << "Invalid dimensions." << endl;
+        destroyImage(image);
+        return 1;
+    }
+
+    if(targetWidth > image->width || targetHeight > image->height){
+        cout << "Error: This implementation only " << "reduces image dimensions." << endl;
+        destroyImage(image);
+        return 1;
+    }
+
+    char visualizationChoice;
+    cout << endl;
+    cout << "Show every selected seam? (y/n): ";
+    cin >> visualizationChoice;
+
+    int showVisualization = 0;
+    if(visualizationChoice == 'y' || visualizationChoice == 'Y'){
+        showVisualization = 1;
+        cv::namedWindow("Current Seam", cv::WINDOW_AUTOSIZE);
+    }
+    cout << endl;
+    cout << "Starting seam carving..." << endl;
+
+    image = seamCarving(image, targetHeight, targetWidth, showVisualization);
+    cv::destroyAllWindows();
+    cv::waitKey(30);
+    char outputFilename[512];
+    cout << endl;
+    cout << "Enter output filename: ";
+    cin >> outputFilename;
+    cv::Mat output = convertToMat(image);
+    if(!cv::imwrite(outputFilename, output)){
+        cout << "Error: Could not save image." << endl;
+        destroyImage(image);
+        cv::destroyAllWindows();
+        return 1;
+    }
+
+    cout << endl;
+    cout << "Seam carving completed." << endl;
+    cout << "Final Width  : " << image->width << endl;
+    cout << "Final Height : " << image->height << endl;
+    cout << "Output saved as: " << outputFilename << endl;
+
+    destroyImage(image);
+    cv::destroyAllWindows();
+    return 0;
+}
